@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Administração - Organizador Escolar{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">Organizador Escolar</a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Início</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/">Admin Django</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container mt-5 text-center">
+    <h1>Área de Administração</h1>
+    <p>Bem-vindo à área administrativa do Organizador Escolar.</p>
+    <a href="/admin/" class="btn btn-primary">Ir para o Admin Django</a>
+</main>
+{% endblock %}

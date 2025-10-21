@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Lista de Provas - Organizador Escolar{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Provas Cadastradas</h2>
+
+    <a href="{% url 'prova_nova' %}" class="btn btn-success mb-3"><i class="bi bi-plus-circle"></i> Nova Prova</a>
+
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Disciplina</th>
+                <th>Data</th>
+                <th>Observações</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for prova in provas %}
+            <tr>
+                <td>{{ prova.disciplina }}</td>
+                <td>{{ prova.data }}</td>
+                <td>{{ prova.observacoes }}</td>
+                <td>
+                    <a href="{% url 'prova_editar' prova.pk %}" class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+                    <a href="{% url 'prova_excluir' prova.pk %}" class="btn btn-danger btn-sm">
+                        Excluir
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center text-muted">
+                    Nenhuma prova cadastrada.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

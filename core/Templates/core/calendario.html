@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Calendário - Organizador Escolar{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center mb-4">Calendário de Tarefas e Provas</h1>
+
+    <div id="calendar" class="bg-white p-4 rounded shadow-sm"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const eventos = {{ eventos|safe }};   // lista vinda da view: [{title:'...', start:'2025-09-20'}]
+
+    const hoje = new Date();
+    let ano = hoje.getFullYear();
+    let mes = hoje.getMonth();
+
+    const meses = [
+        "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    ];
+
+    const calendarEl = document.getElementById("calendar");
+
+    function renderCalendar() {
+        const primeiroDia = new Date(ano, mes, 1);
+        const ultimoDia = new Date(ano, mes + 1, 0);
+
+        let html = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button class="btn btn-outline-primary btn-sm" id="prev">&laquo;</button>
+                <h4 class="mb-0">${meses[mes]} ${ano}</h4>
+                <button class="btn btn-outline-primary btn-sm" id="next">&raquo;</button>
+            </div>
+            <div class="row fw-bold text-center">
+                <div class="col">Dom</div>
+                <div class="col">Seg</div>
+                <div class="col">Ter</div>
+                <div class="col">Qua</div>
+                <div class="col">Qui</div>
+                <div class="col">Sex</div>
+                <div class="col">Sáb</div>
+            </div>
+        `;
+
+        const inicioSemana = primeiroDia.getDay();
+        let dia = 1;
+        let linhas = Math.ceil((inicioSemana + ultimoDia.getDate()) / 7);
+
+        for (let i = 0; i < linhas; i++) {
+            html += '<div class="row text-center mb-2">';
+            for (let j = 0; j < 7; j++) {
+                let cellIndex = i * 7 + j;
+                if (cellIndex < inicioSemana || dia > ultimoDia.getDate()) {
+                    html += '<div class="col py-2 border bg-light"></div>';
+                } else {
+                    const dataStr = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+                    const evts = eventos.filter(e => e.start.startsWith(dataStr));
+
+                    html += `<div class="col py-2 border position-relative"> 
+                                <strong>${dia}</strong>`;
+                    evts.forEach(evt => {
+                        html += `<div class="badge bg-primary d-block mt-1">${evt.title}</div>`;
+                    });
+                    html += `</div>`;
+                    dia++;
+                }
+            }
+            html += '</div>';
+        }
+
+        calendarEl.innerHTML = html;
+
+        document.getElementById("prev").onclick = () => {
+            mes--;
+            if (mes < 0) { mes = 11; ano--; }
+            renderCalendar();
+        };
+        document.getElementById("next").onclick = () => {
+            mes++;
+            if (mes > 11) { mes = 0; ano++; }
+            renderCalendar();
+        };
+    }
+
+    renderCalendar();
+});
+</script>
+{% endblock %}
